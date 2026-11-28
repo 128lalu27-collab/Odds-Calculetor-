@@ -10,9 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Unzip project
-        run: unzip -q ./*.zip -d proj
+      - name: Unzip newest zip
+        run: |
+          latest=$(for f in *.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
+          echo "Using: $latest"
+          unzip -q "$latest" -d proj
 
       - uses: actions/setup-java@v4
         with:
